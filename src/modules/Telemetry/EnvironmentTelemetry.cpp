@@ -20,6 +20,7 @@
 #include "sleep.h"
 #include "target_specific.h"
 #include <OLEDDisplay.h>
+#include "Sensor/DS18B20Sensor.h"
 
 #if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR_EXTERNAL
 
@@ -187,6 +188,7 @@ NullSensor pct2075Sensor;
 
 RCWL9620Sensor rcwl9620Sensor;
 CGRadSensSensor cgRadSens;
+DS18B20Sensor ds18b20Sensor;
 
 #endif
 #ifdef T1000X_SENSOR_EN
@@ -296,6 +298,9 @@ int32_t EnvironmentTelemetryModule::runOnce()
                 result = max17048Sensor.runOnce();
             if (cgRadSens.hasSensor())
                 result = cgRadSens.runOnce();
+	    if (ds18b20Sensor.hasSensor()) {
+                result = ds18b20Sensor.runOnce();
+	    }
             if (pct2075Sensor.hasSensor())
                 result = pct2075Sensor.runOnce();
                 // this only works on the wismesh hub with the solar option. This is not an I2C sensor, so we don't need the
@@ -552,6 +557,10 @@ bool EnvironmentTelemetryModule::getEnvironmentTelemetry(meshtastic_Telemetry *m
         valid = valid && dfRobotLarkSensor.getMetrics(m);
         hasSensor = true;
     }
+    if (ds18b20Sensor.hasSensor()) {
+        valid = valid && ds18b20Sensor.getMetrics(m);
+	hasSensor = true;
+    }
     if (dfRobotGravitySensor.hasSensor()) {
         valid = valid && dfRobotGravitySensor.getMetrics(m);
         hasSensor = true;
@@ -723,6 +732,7 @@ bool EnvironmentTelemetryModule::sendTelemetry(NodeNum dest, bool phoneOnly)
     meshtastic_Telemetry m = meshtastic_Telemetry_init_zero;
     m.which_variant = meshtastic_Telemetry_environment_metrics_tag;
     m.time = getTime();
+
 #ifdef T1000X_SENSOR_EN
     if (t1000xSensor.getMetrics(&m)) {
 #else

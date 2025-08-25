@@ -193,6 +193,9 @@ static const uint8_t SCK = PIN_SPI_SCK;
 #define PIN_WIRE_SCL (16)
 #endif
 
+/* XIAO nrf52840 + Wio SX1262 + Grove Shield */
+#define PIN_WIRE_DS18B20 D0
+
 static const uint8_t SDA = PIN_WIRE_SDA;
 static const uint8_t SCL = PIN_WIRE_SCL;
 
